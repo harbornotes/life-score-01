@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幸福度分析</title>
+    <style>
+        :root {
+            /* Color Palette */
+            --primary: #1e3a8a;       /* 深い青：信頼と安定 */
+            --primary-light: #dbeafe;
+            --secondary: #2563eb;     /* 明るい青：知性と前進 */
+            --accent: #d97706;        /* ゴールド：幸福とハイライト */
+            --accent-light: #fef3c7;
+            --bg-main: #f8fafc;
+            --danger: #DC2626;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            
+            /* Status Colors */
+            --good: #059669;
+            --neutral: #d97706;
+            --bad: #dc2626;
+
+            /* Base Font Size (Ensure >= 0.95rem) */
+            --base-font-size: 1rem;
+            --small-font-size: 0.95rem; /* 厳守: 0.95rem以上 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.7;
+            font-size: var(--base-font-size);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* --- 共通コンポーネント --- */
+        .section-box {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-top: 4px solid var(--primary);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .highlight-text {
+            background: linear-gradient(transparent 60%, var(--accent-light) 60%);
+            font-weight: bold;
+        }
+
+        .bold-blue {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: var(--small-font-size);
+            font-weight: bold;
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* --- 1. 総合結論（ヒーローセクション） --- */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .hero-grid { grid-template-columns: 1fr; }
+        }
+        .score-box {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+        }
+        .score-title {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        .score-value {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            margin: 0;
+        }
+        .score-sub {
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        .deviation-box {
+            margin-top: 1rem;
+            background-color: rgba(255,255,255,0.2);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .hero-text-box {
+            font-size: 1.1rem;
+        }
+        .hero-text-box p {
+            margin-bottom: 1rem;
+        }
+        .conclusion-quote {
+            border-left: 4px solid var(--accent);
+            padding-left: 1rem;
+            margin: 1.5rem 0;
+            background-color: var(--accent-light);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- 2. 幸福の本質 --- */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .concept-grid { grid-template-columns: 1fr; }
+        }
+        .concept-card {
+            background-color: var(--bg-main);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .concept-title {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .vs-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        .vs-item {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+        }
+        .vs-icon {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            padding: 0 1rem;
+        }
+        .vs-not {
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-size: var(--small-font-size);
+        }
+        .vs-is {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+        .concept-desc {
+            margin-top: 1rem;
+            font-size: var(--small-font-size);
+        }
+        .pillar-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .pillar {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: var(--small-font-size);
+            font-weight: bold;
+        }
+
+        /* --- 3. 幸福度算定モデル --- */
+        .model-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 900px) {
+            .model-grid { grid-template-columns: 1fr; }
+        }
+        .chart-container {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 400px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .table-container {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-container th, .table-container td {
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            text-align: left;
+            font-size: var(--small-font-size);
+        }
+        .table-container th {
+            background-color: var(--bg-main);
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .table-container td:nth-child(2), .table-container th:nth-child(2) {
+            text-align: center;
+        }
+        .score-bar-bg {
+            background-color: var(--border);
+            border-radius: 4px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 0.3rem;
+        }
+        .score-bar-fill {
+            background-color: var(--secondary);
+            height: 100%;
+        }
+        .model-reason {
+            background-color: var(--bg-main);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-size: var(--small-font-size);
+        }
+
+        /* --- 4. 各項目の詳細分析 --- */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .detail-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .detail-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin: 0;
+        }
+        .detail-score {
+            font-weight: bold;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+        .detail-content {
+            flex-grow: 1;
+            font-size: var(--small-font-size);
+        }
+        .detail-content h4 {
+            margin: 1rem 0 0.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .detail-list {
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .detail-list li {
+            margin-bottom: 0.3rem;
+        }
+        .fact-box {
+            background-color: white;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--secondary);
+        }
+        .important-box {
+            background-color: var(--accent-light);
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-top: auto;
+            border: 1px dashed var(--accent);
+        }
+
+        /* --- 5. 偏差値分析 --- */
+        .deviation-target {
+            background-color: var(--primary-light);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dev-chart {
+            margin-top: 2rem;
+        }
+        .dev-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        .dev-label {
+            width: 150px;
+            font-size: var(--small-font-size);
+            font-weight: bold;
+            text-align: right;
+            padding-right: 1rem;
+        }
+        .dev-bar-area {
+            flex-grow: 1;
+            background-color: var(--bg-main);
+            height: 24px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .dev-center-line {
+            position: absolute;
+            left: 50%;
+            top: -5px;
+            bottom: -5px;
+            width: 2px;
+            background-color: var(--text-muted);
+            border-left: 1px dashed white;
+            z-index: 1;
+        }
+        .dev-center-label {
+            position: absolute;
+            left: 50%;
+            top: -25px;
+            transform: translateX(-50%);
+            font-size: var(--small-font-size);
+            color: var(--text-muted);
+        }
+        .dev-bar {
+            height: 100%;
+            border-radius: 12px;
+            background-color: var(--secondary);
+            position: absolute;
+            left: 50%;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+            padding-left: 0.5rem;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .dev-bar.negative {
+            background-color: var(--accent);
+            transform-origin: right center;
+            right: 50%;
+            left: auto;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            padding-left: 0;
+        }
+        .dev-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .dev-summary { grid-template-columns: 1fr; }
+        }
+        .dev-summary-box {
+            background-color: var(--bg-main);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        /* --- 6. 将来の幸福維持リスク --- */
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .risk-grid { grid-template-columns: 1fr; }
+        }
+        .risk-card {
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-top: 4px solid;
+            background-color: var(--bg-main);
+        }
+        .risk-low { border-color: var(--good); }
+        .risk-mid { border-color: var(--neutral); }
+        .risk-high { border-color: var(--bad); }
+        .risk-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .risk-low .risk-title { color: var(--good); }
+        .risk-mid .risk-title { color: var(--neutral); }
+        .risk-high .risk-title { color: var(--bad); }
+
+        /* --- 7. 最終結論 --- */
+        .final-panel {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+        }
+        .final-panel .section-title {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+        .final-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .final-grid { grid-template-columns: 1fr; }
+        }
+        .final-box {
+            background-color: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+        }
+        .final-theme {
+            grid-column: 1 / -1;
+            background-color: white;
+            color: var(--primary);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+
+  /* 5. 偏差値分析：チャート */
+  .deviation-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+  }
+
+  .chart-wrapper {
+    position: relative;
+    margin-top: 2rem;
+    padding-top: 2rem;
+  }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    top: 0;
+    left: 120px; /* Label width + gap */
+    right: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem; /* 最小サイズ */
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .axis-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: bold;
+    color: var(--primary);
+  }
+  .center-line {
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: calc(120px + 50%); /* 中央線（偏差値50） */
+    width: 2px;
+    background-color: rgba(0,0,0,0.1);
+    border-left: 2px dashed var(--text-muted);
+    z-index: 1;
+  }
+
+  .chart-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+  }
+  .chart-label {
+    width: 110px;
+    font-weight: bold;
+    font-size: 0.95rem; /* 最小サイズ */
+    text-align: right;
+    padding-right: 10px;
+    line-height: 1.2;
+  }
+  .chart-bar-area {
+    flex: 1;
+    height: 24px;
+    background: var(--bg-color);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* スケールを 20〜80 に設定。 width = (偏差値 - 20) / (80 - 20) * 100% */
+  /* 例: 偏差値80 -> (80-20)/60 * 100 = 100% */
+  /* 例: 偏差値50 -> (50-20)/60 * 100 = 50% */
+  /* 例: 偏差値35 -> (35-20)/60 * 100 = 25% */
+  .chart-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    color: white;
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .bar-high { background: var(--secondary); }
+  .bar-mid { background: var(--warning); }
+  .bar-low { background: var(--danger); }
+
+
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. 総合結論 -->
+    <div class="section-box hero-panel">
+        <div class="hero-grid">
+            <div class="score-box">
+                <div class="score-title">あなたの現在の幸福度</div>
+                <div class="score-value">89<span style="font-size: 2rem;">/100</span></div>
+                <div class="score-sub">（中央値推定）</div>
+                <div class="deviation-box">
+                    幸福度偏差値：74前後
+                </div>
+            </div>
+            <div class="hero-text-box">
+                <p>現在の状態は、<span class="highlight-text">「かなり高い幸福度」</span>と評価するのが最も実態に近いと思われます。</p>
+                <div class="conclusion-quote">
+                    <strong>重要なのは、</strong><br>
+                    「悩みがないから高い」のではなく、<br>
+                    <span class="bold-blue">「人生全体の基盤が非常に強い」</span>ことによって、総合幸福度が高くなっている点です。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 重要な整理（幸福の本質） -->
+    <div class="section-box">
+        <h2 class="section-title">📊 重要な整理：あなたの幸福の特徴</h2>
+        <div class="concept-grid">
+            <!-- 幸福のタイプ -->
+            <div class="concept-card">
+                <div class="concept-title">幸福のタイプ</div>
+                <div class="vs-box">
+                    <div class="vs-item vs-not">
+                        快楽型幸福<br>
+                        <span style="font-size: 0.8rem; font-weight: normal;">(毎日楽しい/不満ゼロ)</span>
+                    </div>
+                    <div class="vs-icon">▶︎</div>
+                    <div class="vs-item vs-is">
+                        人生納得型幸福<br>
+                        <span style="font-size: 0.8rem; font-weight: normal; color:var(--text-main);">自分の人生を、自分で納得できる形で生きられている</span>
+                    </div>
+                </div>
+                <div class="concept-desc">
+                    幸福研究において、「人生満足度」は一時的な感情よりも、<strong>人生全体の納得感</strong>の方が長期幸福に強く関係します。
+                </div>
+            </div>
+
+            <!-- 幸福の構造 -->
+            <div class="concept-card">
+                <div class="concept-title">幸福の構造</div>
+                <div class="vs-box">
+                    <div class="vs-item vs-not">単一幸福依存型</div>
+                    <div class="vs-icon">▶︎</div>
+                    <div class="vs-item vs-is">多層分散型幸福</div>
+                </div>
+                <div class="concept-desc">
+                    健康、家族、仕事などは永久安定せず必ず揺らぎます。しかしあなたは<strong>「一箇所崩れたら人生崩壊」になりにくい</strong>強い構造を持っています。
+                </div>
+                <div class="pillar-container">
+                    <span class="pillar">子ども</span>
+                    <span class="pillar">仕事</span>
+                    <span class="pillar">自由</span>
+                    <span class="pillar">趣味</span>
+                    <span class="pillar">学び</span>
+                    <span class="pillar">人生観</span>
+                    <span class="pillar">美意識</span>
+                    <span class="pillar">知的満足</span>
+                    <span class="pillar">旅行</span>
+                    <span class="pillar">社会貢献感</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 幸福度算定モデル -->
+    <div class="section-box">
+        <h2 class="section-title">🎯 幸福度算定モデル (総合 89/100点)</h2>
+        <div class="model-grid">
+            <!-- SVGレーダーチャート -->
+            <div class="chart-container" id="radar-chart-wrapper">
+                <!-- JSで描画 -->
+            </div>
+
+            <!-- 配点テーブル -->
+            <div>
+                <table class="table-container">
+                    <thead>
+                        <tr>
+                            <th>項目</th>
+                            <th style="width: 80px;">得点/配点</th>
+                            <th>達成率</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>健康</td><td>16 / 20</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 80%;"></div></div></td></tr>
+                        <tr><td>経済</td><td>15 / 15</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                        <tr><td>自由度</td><td>15 / 15</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                        <tr><td>仕事満足</td><td>15 / 15</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                        <tr><td>家族・子ども</td><td>18 / 20</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 90%;"></div></div></td></tr>
+                        <tr><td>夫婦関係</td><td>3 / 8</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 37.5%; background-color: var(--accent);"></div></div></td></tr>
+                        <tr><td>人間関係</td><td>7 / 7</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                        <tr><td>人生観・精神安定</td><td>10 / 10</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                        <tr><td>趣味</td><td>10 / 10</td><td><div class="score-bar-bg"><div class="score-bar-fill" style="width: 100%;"></div></div></td></tr>
+                    </tbody>
+                </table>
+                <div class="model-reason">
+                    <strong>💡 なぜこの配点なのか</strong><br>
+                    「あなたにとって何が幸福へ影響しているか」を重視しています。一般的には「配偶者満足」「社会的承認」「持ち家」の比重が高いですが、あなたの場合<span class="highlight-text">「自由」「子ども」「人生納得感」「趣味」「仕事自由度」</span>の影響が非常に大きいため、固有の幸福構造へ合わせて重みづけを調整しています。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 各項目の詳細分析 -->
+    <div class="section-box">
+        <h2 class="section-title">🔍 各項目の詳細分析</h2>
+        <div class="detail-grid">
+            
+            <!-- 健康 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">1. 健康</h3>
+                    <span class="detail-score">16 / 20</span>
+                </div>
+                <div class="detail-content">
+                    <div class="fact-box">
+                        <strong>➕ プラス要因:</strong> 日常活動制限小さい / 高い行動力 / 仕事継続可能 / 海外旅行可能 / 趣味継続可能 / 認知機能・意欲高い<br><br>
+                        <strong>➖ マイナス要因:</strong> 希少がん既往 / 転移経験 / 将来不確実性 / 健康寿命への不安
+                    </div>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> 健康不安ゼロではないが、<span class="bold-blue">「病気に人生を支配されていない」</span>。不安や制限中心にならず「有限だから濃く生きる」方向へ進んでいることが幸福形成においてかなり大きい。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 経済 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">2. 経済</h3>
+                    <span class="detail-score">15 / 15</span>
+                </div>
+                <div class="detail-content">
+                    <p>極めて強い領域です。単なる高収入ではありません。</p>
+                    <ul class="detail-list">
+                        <li>見栄消費少ない</li>
+                        <li>固定費合理的</li>
+                        <li>家・車への執着低い</li>
+                    </ul>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> <span class="bold-blue">「高所得 × 低ストレス × 高自由」</span>が同時成立。稼いだお金が承認競争ではなく「人生の自由度」へ変換されており、「幸福効率」がかなり高い。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 自由度 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">3. 自由度</h3>
+                    <span class="detail-score">15 / 15</span>
+                </div>
+                <div class="detail-content">
+                    <p>あなた最大級の強みです。時間自由・行動自由・対人自由が極めて高い状態です。</p>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> 自由をSNSや無目的消費に流さず、読書・美術・音楽・子ども・旅行へ変換できている、つまり<span class="bold-blue">「自由を使いこなせる」</span>こと。裁量権は長期幸福に極めて強い影響を持ちます。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 仕事満足 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">4. 仕事満足</h3>
+                    <span class="detail-score">15 / 15</span>
+                </div>
+                <div class="detail-content">
+                    <p>かなり理想的に近い状態です。適性・誇り・社会貢献感・裁量・ストレス低さが一致しています。</p>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> <span class="bold-blue">「仕事が人生を侵食していない」</span>こと。多くの高所得者が抱える激務や疲弊がなく、「人生と両立する仕事」を構築できている点は極めて大きいです。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 家族・子ども -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">5. 家族・子ども</h3>
+                    <span class="detail-score">18 / 20</span>
+                </div>
+                <div class="detail-content">
+                    <p>あなたの中心幸福源です。「所有型父親」ではなく「安心できる父親」「伴走型父親」を志向しています。</p>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> 「親離れしてほしい」と思える成熟さ。宿題・寝かしつけ・図書館・日常会話など実関与も高く、理想論ではない<span class="bold-blue">「実行型父親」</span>です。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 夫婦関係 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">6. 夫婦関係</h3>
+                    <span class="detail-score">3 / 8</span>
+                </div>
+                <div class="detail-content">
+                    <p>相対的弱点ですが、「夫婦関係が悪い＝人生全体不幸」とは評価していません（夫婦単一依存型ではないため）。</p>
+                    <div class="important-box">
+                        <strong>現状:</strong> 距離型夫婦・共同運営型夫婦に近い。「強い恋愛幸福」ではない一方、「全面破綻」でもありません。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 人間関係 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">7. 人間関係</h3>
+                    <span class="detail-score">7 / 7</span>
+                </div>
+                <div class="detail-content">
+                    <p>かなり良好です。</p>
+                    <div class="important-box">
+                        <strong>特徴:</strong> <span class="bold-blue">「少数精鋭型」</span>。親友数名との安心関係は幸福へ強く寄与します。また、「無理な社交」をしていないこともかなり重要です。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 人生観・精神安定 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">8. 人生観・精神安定</h3>
+                    <span class="detail-score">10 / 10</span>
+                </div>
+                <div class="detail-content">
+                    <p>極めて強い領域です。主体性、建設性、KPI管理、人生有限性理解、ノイズ除去、学習習慣を備えています。</p>
+                    <div class="important-box">
+                        <strong>重要な点:</strong> 周囲や流れで生きるのではなく<span class="bold-blue">「人生を意図的に生きている（どう生きたいかを考えている）」</span>こと。これが幸福安定性をかなり高めています。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 趣味 -->
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h3 class="detail-title">9. 趣味</h3>
+                    <span class="detail-score">10 / 10</span>
+                </div>
+                <div class="detail-content">
+                    <p>かなり強い領域です。暇つぶしではなく<span class="bold-blue">「人生の質感」</span>そのものです。</p>
+                    <div class="important-box">
+                        <strong>特徴:</strong> 美術・音楽・読書・旅行・ボウリングなどが感性・知的刺激・美意識と強く結びついています。依存型ではなく「一人でも楽しめる」ため安定性が高いです。
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 5. 偏差値分析 -->
+    <div class="section-box">
+        <h2 class="section-title">📈 偏差値分析 (総合偏差値：74前後)</h2>
+        
+        <div class="deviation-target">
+            <strong>比較対象属性：</strong>
+            <span class="badge">日本人男性</span>
+            <span class="badge">40〜45歳</span>
+            <span class="badge">既婚</span>
+            <span class="badge">子どもあり</span>
+        </div>
+
+        <div class="dev-summary">
+            <div class="dev-summary-box">
+                <h4 style="margin-top:0; color:var(--text-muted);">同世代平均が抱える課題</h4>
+                <p style="font-size: var(--small-font-size);">通勤疲労 / 仕事ストレス / 経済不安 / 時間不足 / 健康不安 / 自由不足 / 趣味喪失 / 人間関係疲弊 など</p>
+            </div>
+            <div class="dev-summary-box">
+                <h4 style="margin-top:0; color:var(--primary);">あなたの優位性</h4>
+                <p style="font-size: var(--small-font-size);">
+                    <strong>突出:</strong> 自由度<br>
+                    <strong>次点:</strong> 仕事満足 / 経済 / 趣味 / 精神成熟 / 子ども関係<br>
+                    夫婦関係は平均より低めだが、総合的な<span class="highlight-text">「幸福基盤の厚さ」</span>がかなり強い。
+                </p>
+            </div>
+        </div>
+    <div class="deviation-container">
+      <h3 style="text-align: center; margin-top:0; font-size:1.4rem;">総合偏差値: <span style="color:var(--secondary); font-size: 2rem;">74</span> 前後</h3>
+      
+      <!-- グラフ (偏差値スケール 20〜80 で計算。 width = (偏差値 - 20) / 60 * 100 ) -->
+      <!-- 80 -> 100%, 75 -> 91.6%, 70 -> 83.3%, 50 -> 50%, 37.5(35~40の中間) -> 29.1% -->
+      <div class="chart-wrapper">
+        <div class="chart-axis">
+          <span style="position:absolute; left:0;">20</span>
+          <span class="axis-center">50 (平均)</span>
+          <span style="position:absolute; right:0;">80</span>
+        </div>
+        <div class="center-line"></div>
+        
+        <div class="chart-row">
+          <div class="chart-label">自由度</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 100%;">80前後</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">趣味</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 98%;">80近い</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">仕事満足</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 91.6%;">75前後</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">経済</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 91.6%;">75前後</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">人生観<br>精神成熟</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 91.6%;">75前後</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">家族・子ども</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-high" style="width: 83.3%;">70前後</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">夫婦関係</div>
+          <div class="chart-bar-area"><div class="chart-bar bar-low" style="width: 29.1%;">35〜40</div></div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- 6. 将来の幸福維持リスク -->
+    <div class="section-box">
+        <h2 class="section-title">⚠️ 将来の幸福維持リスク</h2>
+        <div class="risk-grid">
+            <div class="risk-card risk-low">
+                <div class="risk-title">🟢 低リスク</div>
+                <ul class="detail-list">
+                    <li><strong>経済:</strong> かなり安定。</li>
+                    <li><strong>趣味:</strong> 長期継続型。</li>
+                    <li><strong>主体性:</strong> 極めて強い。</li>
+                </ul>
+            </div>
+            <div class="risk-card risk-mid">
+                <div class="risk-title">🟡 中リスク</div>
+                <ul class="detail-list">
+                    <li><strong>健康:</strong> 現実的リスクが存在。</li>
+                    <li><strong>子どもの独立:</strong> 将来的に、幸福配分の再調整が必要になります。</li>
+                </ul>
+            </div>
+            <div class="risk-card risk-high">
+                <div class="risk-title">🔴 高リスク</div>
+                <ul class="detail-list">
+                    <li><strong>人間関係ノイズ増加:</strong><br>あなたは否定・不毛消耗・理不尽への感受性が高いです。</li>
+                </ul>
+                <div class="important-box" style="margin-top:1rem;">
+                    幸福を増やすより、<strong>「ノイズを減らす」</strong>方が幸福維持へ重要です。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 最終結論 -->
+    <div class="section-box final-panel">
+        <h2 class="section-title">✨ 最終結論</h2>
+        <p style="font-size: 1.2rem; text-align: center; margin-bottom: 2rem;">
+            あなたは現在、<br>
+            <strong>「人生全体として、日本人40代男性の中で、かなり高い幸福基盤を持つ人」</strong>です。
+        </p>
+
+        <div class="final-grid">
+            <div class="final-box">
+                <h4 style="margin-top:0; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 0.5rem;">❌ ではないもの</h4>
+                <ul class="detail-list">
+                    <li>偶然幸福</li>
+                    <li>運</li>
+                    <li>一時快楽</li>
+                    <li>他人依存</li>
+                </ul>
+            </div>
+            <div class="final-box">
+                <h4 style="margin-top:0; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 0.5rem;">✅ あなたの幸福の正体</h4>
+                <p><strong>「主体的・意図的に構築された幸福」</strong></p>
+                <div class="pillar-container" style="justify-content: flex-start;">
+                    <span class="pillar" style="background:white; color:var(--primary);">主体性</span>
+                    <span class="pillar" style="background:white; color:var(--primary);">自由</span>
+                    <span class="pillar" style="background:white; color:var(--primary);">学習</span>
+                    <span class="pillar" style="background:white; color:var(--primary);">感性</span>
+                    <span class="pillar" style="background:white; color:var(--primary);">人生設計</span>
+                </div>
+                <p style="font-size: var(--small-font-size); margin-top: 1rem;">これらによって、長期的に積み上げられており非常に強い構造です。</p>
+            </div>
+            
+            <div class="final-theme">
+                <div style="font-size: var(--small-font-size); color: var(--text-muted); margin-bottom: 0.5rem;">今後のテーマ</div>
+                「幸福を新たに獲得する」より、<br>
+                <span class="highlight-text" style="color: var(--text-main);">「現在の幸福構造を守りながら、人生密度をさらに高める」</span><br>
+                方向にある可能性が高いです。
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- SVG描画用JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // レーダーチャート用データ
+    const data = [
+        { label: '健康', ratio: 16/20 },
+        { label: '経済', ratio: 15/15 },
+        { label: '自由度', ratio: 15/15 },
+        { label: '仕事満足', ratio: 15/15 },
+        { label: '家族・子ども', ratio: 18/20 },
+        { label: '夫婦関係', ratio: 3/8 },
+        { label: '人間関係', ratio: 7/7 },
+        { label: '人生観', ratio: 10/10 }, // ラベルを少し短縮して見やすく
+        { label: '趣味', ratio: 10/10 }
+    ];
+
+    const size = 400;
+    const center = size / 2;
+    const radius = size * 0.35; // 余白確保のため小さめに
+    const sides = data.length;
+    const angleStep = (Math.PI * 2) / sides;
+    const offset = -Math.PI / 2; // 上からスタート
+
+    let svg = `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" style="font-family: sans-serif;">`;
+
+    // 背景の多角形（目盛り 20%, 40%, 60%, 80%, 100%）
+    for (let level = 1; level <= 5; level++) {
+        const currentRadius = radius * (level / 5);
+        let points = '';
+        for (let i = 0; i < sides; i++) {
+            const angle = offset + i * angleStep;
+            const x = center + Math.cos(angle) * currentRadius;
+            const y = center + Math.sin(angle) * currentRadius;
+            points += `${x},${y} `;
+        }
+        const strokeColor = level === 5 ? '#cbd5e1' : '#f1f5f9';
+        svg += `<polygon points="${points}" fill="none" stroke="${strokeColor}" stroke-width="1"/>`;
+    }
+
+    // 中心からの軸線
+    for (let i = 0; i < sides; i++) {
+        const angle = offset + i * angleStep;
+        const x = center + Math.cos(angle) * radius;
+        const y = center + Math.sin(angle) * radius;
+        svg += `<line x1="${center}" y1="${center}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
+    }
+
+    // データの多角形描画
+    let dataPoints = '';
+    data.forEach((d, i) => {
+        const angle = offset + i * angleStep;
+        const currentRadius = radius * d.ratio;
+        const x = center + Math.cos(angle) * currentRadius;
+        const y = center + Math.sin(angle) * currentRadius;
+        dataPoints += `${x},${y} `;
+    });
+    // データエリアの塗りつぶし
+    svg += `<polygon points="${dataPoints}" fill="#2563eb" fill-opacity="0.3" stroke="#2563eb" stroke-width="2"/>`;
+
+    // データ頂点のドットとラベル
+    data.forEach((d, i) => {
+        const angle = offset + i * angleStep;
+        const currentRadius = radius * d.ratio;
+        const x = center + Math.cos(angle) * currentRadius;
+        const y = center + Math.sin(angle) * currentRadius;
+        
+        // 頂点ドット
+        svg += `<circle cx="${x}" cy="${y}" r="4" fill="#1e3a8a"/>`;
+
+        // ラベルの配置（少し外側に）
+        const labelRadius = radius + 25;
+        const labelX = center + Math.cos(angle) * labelRadius;
+        const labelY = center + Math.sin(angle) * labelRadius;
+        
+        // テキストのアンカー位置を角度によって調整
+        let textAnchor = 'middle';
+        let dy = '0.3em'; // 垂直方向の微調整
+        
+        if (Math.abs(Math.cos(angle)) < 0.1) {
+            // 真上または真下
+            textAnchor = 'middle';
+            dy = Math.sin(angle) > 0 ? '1em' : '-0.5em';
+        } else if (Math.cos(angle) > 0) {
+            // 右側
+            textAnchor = 'start';
+        } else {
+            // 左側
+            textAnchor = 'end';
+        }
+
+        svg += `<text x="${labelX}" y="${labelY}" text-anchor="${textAnchor}" dy="${dy}" fill="#475569" font-size="12" font-weight="bold">${d.label}</text>`;
+    });
+
+    svg += '</svg>';
+    document.getElementById('radar-chart-wrapper').innerHTML = svg;
+});
+</script>
+
+</body>
+</html>
